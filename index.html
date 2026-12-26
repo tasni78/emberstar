@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星烬猎手 EMBERSTAR · 像素肉鸽冒险</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="game" width="480" height="270" aria-label="星烬猎手游戏画面"></canvas>
+
+    <!-- ==================== 战斗 HUD ==================== -->
+    <div id="hud" class="hidden">
+      <div class="hud-tl">
+        <div class="portrait"><img id="hud-portrait" alt="猎手头像"></div>
+        <div class="hud-bars">
+          <div class="hud-name"><span id="hud-char">星烬</span><span id="hud-level">Lv.1</span></div>
+          <div class="bar hp"><div id="hud-hp-fill" class="fill"></div><div id="hud-hp-text" class="bar-text">100 / 100</div></div>
+          <div class="bar shield hidden" id="hud-shield-bar"><div id="hud-shield-fill" class="fill"></div><span class="bar-label">护盾</span></div>
+          <div class="bar xp"><div id="hud-xp-fill" class="fill"></div></div>
+          <div class="bar dash" id="hud-dash-bar"><div id="hud-dash-fill" class="fill"></div><span class="bar-label" id="hud-dash-text">冲刺就绪</span></div>
+        </div>
+      </div>
+
+      <div class="hud-tc">
+        <div class="hud-stage-line"><span id="hud-stage-num">第一级</span><span id="hud-stage">翠影林地</span></div>
+        <div id="hud-wave">第 1 / 20 关 · 清剿敌潮</div>
+        <div id="boss-bar" class="hidden">
+          <div class="boss-name"><span id="boss-name">古树妖王</span><span id="boss-phase"></span></div>
+          <div class="bar boss" id="boss-bar-inner"><div id="boss-fill" class="fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-tr">
+        <div class="stat" title="本局收集的星屑"><img id="hud-shard-ico" class="hud-ico" alt=""><span id="hud-shards">0</span></div>
+        <div class="stat" title="击杀数"><img id="hud-kill-ico" class="hud-ico" alt=""><span id="hud-kills">0</span></div>
+        <div class="stat" title="本局用时"><span id="hud-time">00:00</span></div>
+        <button id="btn-pause" class="btn-mini" title="暂停 (P)">II</button>
+        <button id="btn-mute" class="btn-mini" title="静音 (M)">♪</button>
+      </div>
+
+      <div class="hud-bl" id="hud-build"></div>
+      <div class="hud-hint" id="hud-hint">WASD / 方向键移动 · 自动瞄准射击 · 空格或 Shift 冲刺 · 鼠标左键可手动瞄准</div>
+    </div>
+
+    <!-- 新手教程指引 -->
+    <div id="tut-panel" class="tut-panel hidden">
+      <div class="tut-top">
+        <span class="tut-badge">新手教程</span>
+        <span id="tut-pips" class="tut-pips"></span>
+        <span id="tut-step" class="tut-step">第 1 / 6 步</span>
+      </div>
+      <div class="tut-title" id="tut-title">移动走位</div>
+      <div class="tut-text" id="tut-text"></div>
+      <div class="tut-goal-row">
+        <div class="tut-progress"><div id="tut-progress-fill" class="fill"></div></div>
+        <div class="tut-goal" id="tut-goal"></div>
+      </div>
+    </div>
+
+    <!-- 横幅 / 境地标题 / 提示 -->
+    <div id="stage-banner" class="hidden">
+      <div class="banner-sub"></div>
+      <div class="banner-main"></div>
+    </div>
+    <div id="stage-intro" class="hidden">
+      <div class="intro-num"></div>
+      <div class="intro-name"></div>
+      <div class="intro-sub"></div>
+    </div>
+    <div id="toast" class="hidden"></div>
+    <div id="ach-toast" class="ach-toast"></div>
+
+    <!-- ==================== 标题界面 ==================== -->
+    <div id="screen-title" class="screen">
+      <div class="title-top">
+        <div class="brand">EMBERSTAR <span>·</span> 星烬猎手</div>
+        <div class="title-meta">
+          <span id="slot-tag" class="slot-tag" title="当前使用的存档槽位，点击右侧「存档」可切换 / 导出 / 导入">存档一</span>
+          <div class="shard-balance" title="星屑：冒险中获得，可用于祈愿抽卡、解锁猎手与升级天赋"><img id="title-shard-ico" alt=""><span id="meta-shards">0</span></div>
+          <button id="btn-title-sound" class="btn-ghost-sm">音效：开</button>
+          <button id="btn-ach" class="btn-ghost-sm ach-btn" title="星辉成就：达成挑战可领取星屑奖励">成就 0/28</button>
+          <button id="btn-save" class="btn-ghost-sm" title="存档管理：切换槽位 / 导出导入 / 清空">存档</button>
+        </div>
+      </div>
+
+      <button id="wish-tab" class="wish-tab" title="按住鼠标向左滑动，或点击这里进入星辉祈愿">
+        <span class="wt-arrow">‹‹</span><span class="wt-text">星辉祈愿</span>
+      </button>
+
+      <div class="title-hero">
+        <div class="logo-kicker">像 素 · 肉 鸽 · 动 作 冒 险</div>
+        <h1 class="logo">星烬猎手</h1>
+        <div class="logo-en">E M B E R S T A R</div>
+        <p class="logo-tag">四重境地 · 每级二十关 · 把坠落的星火带回人间</p>
+      </div>
+
+      <div id="chapter-list" class="chapter-list"></div>
+
+      <div class="title-cta-row">
+        <div class="title-cta">
+          <button id="btn-start" class="btn-primary btn-big">开始冒险</button>
+          <button id="btn-continue" class="btn-ghost hidden">继续上次冒险</button>
+          <button id="btn-guide" class="btn-ghost">玩法说明</button>
+          <button id="btn-tutorial" class="btn-ghost" title="6 步互动新手教程：移动、射击、冲刺、手动瞄准、升级选卡与星门">新手教程</button>
+        </div>
+        <div class="title-record" id="title-record">最佳纪录：尚未出发</div>
+      </div>
+
+      <div class="title-panels">
+        <div class="panel roster">
+          <div class="panel-title">
+            <span>选择猎手</span>
+            <div class="pager">
+              <button id="char-prev" class="btn-ghost-sm" title="上一页">‹</button>
+              <small id="char-page">1 / 2</small>
+              <button id="char-next" class="btn-ghost-sm" title="下一页">›</button>
+            </div>
+          </div>
+          <div id="char-list" class="char-list"></div>
+        </div>
+
+        <div class="panel talents">
+          <div class="panel-title"><span>星火天赋</span><small>8 项永久强化 · 消耗星屑</small></div>
+          <div id="talent-list" class="talent-list"></div>
+        </div>
+      </div>
+
+      <div class="title-foot">WASD / 方向键移动 · 自动瞄准射击 · 空格 / Shift 冲刺 · 按住鼠标向左滑动进入「星辉祈愿」</div>
+    </div>
+
+    <!-- ==================== 星辉祈愿（独立页面 · 左滑进入） ==================== -->
+    <div id="screen-wish" class="screen hidden">
+      <div class="wish-top">
+        <div class="wish-brand">STARLIT WISH <span>·</span> 星辉祈愿</div>
+        <div class="wish-meta">
+          <div class="shard-balance" title="星屑：冒险中获得，可用于祈愿抽卡、解锁猎手与升级天赋"><img id="wish-shard-ico" alt=""><span id="wish-shards">0</span></div>
+          <button id="btn-wish-back" class="btn-ghost-sm" title="Esc 或向右滑动返回营地">返回营地</button>
+        </div>
+      </div>
+
+      <div class="wish-head">
+        <div class="wish-kicker">星 辉 祈 愿 · 永 久 初 始 卡 牌</div>
+        <h2 class="wish-title">祈愿星辉</h2>
+        <p class="wish-sub">消耗星屑抽取祝福卡牌；抽到的卡牌会成为永久初始卡牌，之后每一局开局自动携带</p>
+      </div>
+
+      <div id="wish-tiers" class="wish-tiers"></div>
+
+      <div class="wish-owned-wrap panel">
+        <div class="panel-title wish-owned-head">
+          <span>初始自带卡牌</span>
+          <small id="wish-owned-count">0 张</small>
+        </div>
+        <div id="wish-owned" class="wish-owned"></div>
+      </div>
+
+      <div class="wish-foot"><span class="wf-arrow">‹‹</span> 在主页按住鼠标向左滑动进入 · 在本页向右滑动、点「返回营地」或按 Esc 返回 <span class="wf-arrow">››</span></div>
+    </div>
+
+    <!-- ==================== 升级选卡 ==================== -->
+    <div id="screen-cards" class="screen overlay hidden">
+      <div class="cards-head">
+        <div class="cards-kicker">L E V E L &nbsp; U P</div>
+        <div class="cards-title">星辉祝福 <span id="cards-level">Lv.2</span></div>
+        <div class="cards-sub">选择一项祝福 · 卡牌上标明了「本次提升」与「升级后变化」· 战斗已暂停</div>
+      </div>
+      <div id="card-list" class="card-list"></div>
+      <div class="cards-foot">按 <b>1</b> / <b>2</b> / <b>3</b> 或点击卡牌选择</div>
+    </div>
+
+    <!-- ==================== 星辉祈愿结果 ==================== -->
+    <div id="screen-gacha" class="screen overlay hidden">
+      <div class="gacha-result">
+        <div class="gr-kicker" id="gr-kicker">星辉祈愿 · 简单祈愿</div>
+        <div class="gr-sub" id="gr-sub">星辉凝聚成卡……</div>
+        <div id="gr-card" class="gr-card rarity-common">
+          <div class="gr-rarity" id="gr-rarity">普通</div>
+          <div class="gr-icon"><img id="gr-icon" alt=""></div>
+          <div class="gr-name" id="gr-name"></div>
+          <div class="gr-gain" id="gr-gain"></div>
+          <div class="gr-state" id="gr-state"></div>
+        </div>
+        <div class="gr-actions">
+          <button id="btn-gacha-again" class="btn-primary">再抽一次</button>
+          <button id="btn-gacha-close" class="btn-ghost">收下卡牌</button>
+        </div>
+        <div class="gr-note">抽到的卡牌会成为永久初始卡牌，每局开局自动生效；重复抽到会在上限内叠加初始层数。</div>
+      </div>
+    </div>
+
+    <!-- ==================== 暂停 ==================== -->
+    <div id="screen-pause" class="screen overlay hidden">
+      <div class="modal pause-modal">
+        <div class="modal-kicker">P A U S E D</div>
+        <h2>暂停</h2>
+        <div class="pause-summary" id="pause-summary"></div>
+        <div class="pause-build" id="pause-build"></div>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn-primary">继续战斗</button>
+          <button id="btn-save-exit" class="btn-ghost">保存并回营地</button>
+          <button id="btn-restart" class="btn-ghost">重新开始</button>
+          <button id="btn-abandon" class="btn-ghost danger">放弃本局</button>
+        </div>
+        <div class="controls-inline" id="pause-controls">「保存并回营地」会保留当前关卡与构筑，可在主页继续；「放弃本局」按当前进度结算星屑并结束冒险</div>
+      </div>
+    </div>
+
+    <!-- ==================== 结算 ==================== -->
+    <div id="screen-end" class="screen overlay hidden">
+      <div class="modal end-modal">
+        <div class="end-kicker" id="end-kicker">R U N &nbsp; O V E R</div>
+        <h2 id="end-title">星火熄灭</h2>
+        <p id="end-sub"></p>
+        <div class="end-stats" id="end-stats"></div>
+        <div class="end-build-wrap">
+          <div class="end-label">本局构筑</div>
+          <div class="end-build" id="end-build"></div>
+        </div>
+        <div class="end-reward" id="end-reward"></div>
+        <div class="end-ach hidden" id="end-ach"></div>
+        <div class="modal-actions">
+          <button id="btn-again" class="btn-primary">再次出发</button>
+          <button id="btn-home" class="btn-ghost">返回营地</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 存档管理 ==================== -->
+    <div id="screen-save" class="screen overlay hidden">
+      <div class="modal save-modal">
+        <div class="modal-kicker">S A V E &nbsp; M A N A G E R</div>
+        <h2>存档管理</h2>
+        <div class="save-lead">提供 <b>3 个独立存档槽</b>：星屑、天赋、猎手解锁、祈愿初始卡牌会自动保存；每局战斗还会在进入关卡、暂停、选卡与战斗中定时记录局内进度，回到主页即可「继续冒险」。</div>
+        <div id="save-slots" class="save-slots"></div>
+        <div class="save-actions">
+          <button id="btn-save-import" class="btn-ghost" title="读取导出的 JSON 备份，覆盖当前槽位">导入存档到当前槽位</button>
+          <input type="file" id="save-file" accept=".json,application/json" class="hidden">
+          <button id="btn-save-close" class="btn-primary">返回营地</button>
+        </div>
+        <div class="save-note" id="save-note"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 星辉成就 ==================== -->
+    <div id="screen-ach" class="screen overlay hidden">
+      <div class="modal ach-modal">
+        <div class="modal-kicker">A C H I E V E M E N T S</div>
+        <h2>星辉成就</h2>
+        <div class="ach-summary">
+          <div class="ach-progress" title="成就达成进度"><div id="ach-progress-fill" class="fill"></div><span id="ach-progress-text">已达成 0 / 28</span></div>
+          <div class="ach-reward-total" id="ach-reward-total">已领奖励 0 星屑</div>
+        </div>
+        <div id="ach-tabs" class="ach-tabs"></div>
+        <div id="ach-list" class="ach-list"></div>
+        <div class="ach-foot" id="ach-foot"></div>
+        <div class="modal-actions">
+          <button id="btn-ach-close" class="btn-primary">返回营地</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 新手上路：新手 / 老手选择 ==================== -->
+    <div id="screen-newbie" class="screen overlay hidden">
+      <div class="modal newbie-modal">
+        <div class="modal-kicker">W E L C O M E</div>
+        <h2>第一次来到星境？</h2>
+        <p class="newbie-sub">选择你的出发方式：新手先跟 6 步互动教学熟悉操作，老手直接跳过。之后也可以在营地随时点「新手教程」重看。</p>
+        <div class="newbie-cards">
+          <button id="btn-newbie" class="newbie-card newbie">
+            <div class="nb-ico"><img id="newbie-ico" alt=""></div>
+            <div class="nb-title">我是新手</div>
+            <div class="nb-desc">进入 <b>6 步互动教学</b>：移动走位、自动射击、冲刺闪避、手动瞄准、升级选卡、精英与星门。</div>
+            <div class="nb-tags"><span>约 1 分钟</span><span>不会失败</span><span>首次完成 +100 星屑</span></div>
+            <div class="nb-go">进入新手教程 ›</div>
+          </button>
+          <button id="btn-veteran" class="newbie-card veteran">
+            <div class="nb-ico"><img id="veteran-ico" alt=""></div>
+            <div class="nb-title">我是老手</div>
+            <div class="nb-desc">熟悉动作射击与肉鸽操作，<b>跳过教学直接出发</b>；想看教学也能在营地随时重看。</div>
+            <div class="nb-tags"><span>直接开打</span><span>不打断节奏</span></div>
+            <div class="nb-go">直接开始冒险 ›</div>
+          </button>
+        </div>
+        <div class="newbie-note">按 <kbd>1</kbd> 我是新手 · 按 <kbd>2</kbd> 或 <kbd>Enter</kbd> 我是老手 · <kbd>Esc</kbd> 先看看营地</div>
+      </div>
+    </div>
+
+    <!-- ==================== 新手教程完成 ==================== -->
+    <div id="screen-tut-done" class="screen overlay hidden">
+      <div class="modal tutdone-modal">
+        <div class="modal-kicker">T U T O R I A L &nbsp; C L E A R</div>
+        <h2>教程完成！</h2>
+        <div class="tutdone-hero"><img id="tut-done-ico" alt=""></div>
+        <p class="tutdone-sub">你已经掌握了星境冒险的全部基础操作：</p>
+        <div class="tutdone-list">
+          <span><kbd>WASD</kbd> 移动走位</span>
+          <span>自动瞄准射击</span>
+          <span><kbd>空格</kbd> / <kbd>Shift</kbd> 冲刺（无敌帧）</span>
+          <span>按住鼠标左键手动瞄准</span>
+          <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 升级选卡</span>
+          <span>击败精英开启星门</span>
+        </div>
+        <div class="tutdone-reward" id="tut-done-reward"></div>
+        <div class="modal-actions">
+          <button id="btn-tut-go" class="btn-primary">开始真正的冒险</button>
+          <button id="btn-tut-home" class="btn-ghost">返回营地</button>
+        </div>
+        <div class="controls-inline">正式冒险中：每级 20 关，每 4 秒自动存档；阵亡或放弃会结算星屑。</div>
+      </div>
+    </div>
+
+    <!-- ==================== 玩法说明 ==================== -->
+    <div id="screen-guide" class="screen overlay hidden">
+      <div class="modal guide-modal">
+        <div class="modal-kicker">H O W &nbsp; T O &nbsp; P L A Y</div>
+        <h2>玩法说明</h2>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <h3>操作</h3>
+            <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 —— 移动</p>
+            <p><b>自动射击</b> —— 自动瞄准最近敌人（首领在范围内会被优先锁定）；按住鼠标左键可朝准星手动射击</p>
+            <p><kbd>空格</kbd> / <kbd>Shift</kbd> —— 冲刺（短暂无敌，可穿过弹幕）</p>
+            <p><kbd>P</kbd> / <kbd>Esc</kbd> —— 暂停，<kbd>M</kbd> —— 静音</p>
+            <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> —— 升级时快速选卡</p>
+            <h3>关卡结构</h3>
+            <p>共 <b>四个大级</b>，每级 <b>20 关</b>：第 1~9 关与第 11~18 关为限时清剿敌潮；第 10 关为<b class="c-purple">精英试炼</b>，第 19 关为<b class="c-purple">强化精英</b>（迷你首领）；第 20 关为<b class="c-red">首领战</b>。</p>
+            <p>每关结束都会开启星门，走入星门即可进入下一关并回复生命。击败第 20 关首领会肃清该大级并解锁下一大级。</p>
+          </div>
+          <div class="guide-col">
+            <h3>成长与肉鸽</h3>
+            <p>击败敌人掉落<span class="c-cyan">经验星屑</span>，靠近自动吸收。升级后从三张随机祝福中选一张，本局有效；每张卡牌都会标明<b class="c-gold">本次提升</b>和<b class="c-cyan">升级后变化</b>。</p>
+            <p>精英怪必掉<span class="c-gold">星辉宝箱</span>：回复生命并立刻升一级。倒下的敌人偶尔掉落红心与星屑。</p>
+            <h3>星辉祈愿（主页向左滑）</h3>
+            <p>在主页按住鼠标<b class="c-gold">向左滑动</b>（或点左侧「星辉祈愿」页签）进入独立祈愿页，切页有渐入渐出动画；向右滑动、点「返回营地」或按 <kbd>Esc</kbd> 返回。</p>
+            <p><b class="c-green">简单祈愿 500</b> / <b class="c-cyan">中级祈愿 1000</b> / <b class="c-gold">终极祈愿 1500</b> 星屑一次，品质依次提高。</p>
+            <p>抽到的祝福会成为<b class="c-gold">永久初始卡牌</b>，之后每一局开局自动生效；重复抽到同一张会在上限内叠加初始层数。</p>
+            <h3>小提示</h3>
+            <p>首领血量降到一半会进入<b class="c-red">第二阶段</b>：弹幕更多更快，还会连续突进。红圈是范围攻击预警，红线是突进预警，蓄力时横向走位最安全。</p>
+            <p><b class="c-cyan">存档与继续</b> —— 主页右上角「存档」可切换 3 个槽位、导出 / 导入备份；暂停时「保存并回营地」或直接关闭页面，下次可从主页继续当前关卡。</p>
+            <p><b class="c-gold">星辉成就</b> —— 主页右上角「成就」收录 28 项挑战：无伤通关、不借残影、赤手空拳等，达成即自动发放星屑奖励。</p>
+            <p><b class="c-cyan">新手教程</b> —— 首次开始冒险会让你选「我是新手 / 我是老手」；新手进入 6 步互动教学（首次完成奖励 100 星屑），老手直接出发，营地「新手教程」可随时重看。</p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-guide-close" class="btn-primary">我知道了</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
