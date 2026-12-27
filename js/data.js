@@ -19,18 +19,24 @@ const WAVE_STAGE_LABELS = [
   '深入腹地', '敌潮再临', '暗影追击', '危机加剧', '铁壁合围', '绝境突围', '破晓之前', '终局序曲',
 ];
 
-/* 第一级 · 前段关卡专属强化（v10：只作用于第 1 / 3 / 4 关）
- * 第 2 关、第 5 关及以后全部保持原曲线，避免连锁改难导致中后段失衡。
- * 共同思路：开局前几秒放缓刷怪给玩家读招站位的时间，之后提高出怪密度、
- * 单只生存 / 伤害 / 移速，以及孢伞菇的射击频率与弹速，让敌潮真正有压迫感。
- * 数值按初始猎手（生命 100 · 攻击 12 · 2.6 发/秒）与相邻关卡强度校核：
- *   - 第 1 关（原 15 秒）：生命 ×1.10、伤害 ×1.12 → 史莱姆 24.2（2 发变 3 发）、
+/* ============================================================
+ *  难度体系 v11：每一关都更硬核
+ *  1) STAGE_TWEAKS：第一级 · 第 1~4 关的单独精调（前段节奏 + 新手读招缓冲）
+ *  2) GLOBAL_LIFT：第 5 关起的所有清剿关、全部精英关与首领关统一抬升，
+ *     四个大级同步生效（越靠后的大级本身倍率更高，因此绝对难度也更高）。
+ *  设计原则：每一关都比原版更难，且同一大级内关卡强度随关数平稳递增，不出现回退。
+ * ============================================================ */
+
+/* 单独精调的 4 关（不再叠加 GLOBAL_LIFT），按初始猎手（生命 100 · 攻击 12 · 2.6 发/秒）校核：
+ *   第 1 关（原 15 秒）：生命 ×1.10、伤害 ×1.12 → 史莱姆 24.2（2 发变 3 发）、
  *     孢伞菇 33（仍 3 发）、妖蜂 17.6（仍 2 发）；强度≈原第 2~3 关。
- *   - 第 3 关（原 18 秒）：生命 ×1.15→×1.19、伤害 ×1.07→×1.16 →
+ *   第 2 关（原 17 秒）：生命 ×1.075→×1.14、伤害 ×1.035→×1.12 →
+ *     史莱姆 25.1（2 发变 3 发）、孢伞菇 34.2（仍 3 发）、妖蜂 18.2（仍 2 发）；强度略高于新第 1 关。
+ *   第 3 关（原 18 秒）：生命 ×1.15→×1.19、伤害 ×1.07→×1.16 →
  *     史莱姆 26.2（3 发）、孢伞菇 35.7（仍 3 发）、妖蜂 19.0（仍 2 发）；强度≈原第 4~5 关。
- *   - 第 4 关（原 19 秒）：生命 ×1.225→×1.26、伤害 ×1.105→×1.15 →
- *     史莱姆 27.7（3 发）、孢伞菇 37.8（仍 4 发）、妖蜂 20.2（仍 2 发）；强度≈原第 5~6 关。
- * 三关依然不新增精英（第 4 关沿用原 3% 精英概率），清关星屑同步小幅上调。 */
+ *   第 4 关（原 19 秒）：生命 ×1.225→×1.27、伤害 ×1.105→×1.17 →
+ *     史莱姆 27.9（3 发）、孢伞菇 38.1（仍 4 发）、妖蜂 20.3（仍 2 发）；强度≈原第 5 关。
+ * 四关都不额外增加精英（第 4 关沿用原 3% 精英概率），清关星屑同步小幅上调。 */
 const STAGE_TWEAKS = {
   0: { // 第一级 · 第 1 关 · 初入试炼
     duration: 16,            // 15 → 16 秒
@@ -47,6 +53,22 @@ const STAGE_TWEAKS = {
     graceSpawnMul: 1.4,      // 缓冲期内出怪间隔 ×1.4（约 1.23 秒，比原来还从容）
     enemyWeights: [0.43, 0.33, 0.24], // 略微提高孢伞菇占比（0.48 / 0.28 / 0.24）
     clearBonus: 18,          // 清关星屑 14 → 18
+  },
+  1: { // 第一级 · 第 2 关 · 敌潮初现（原 17 秒，无精英）
+    duration: 18,            // 17 → 18 秒
+    hpMul: 1.14,             // 生存能力：原 ×1.075 → ×1.14
+    dmgMul: 1.12,            // 伤害输出：原 ×1.035 → ×1.12
+    speedMul: 1.04,
+    shootCdMul: 0.90,        // 孢伞菇射击间隔 -10%
+    bulletSpeedMul: 1.06,    // 敌方弹丸速度 +6%
+    spawnBase: 0.87,         // 出怪间隔 0.894 → 0.87 秒
+    cap: 31,                 // 同屏上限 28 → 31
+    batchExtra: 0.37,        // 0.345 → 0.37
+    batchThird: 0.05,        // 0 → 0.05
+    graceT: 2.5,             // 开局 2.5 秒缓冲
+    graceSpawnMul: 1.25,
+    enemyWeights: [0.43, 0.33, 0.24],
+    clearBonus: 18,          // 清关星屑 16 → 18
   },
   2: { // 第一级 · 第 3 关 · 渐入险境（原 18 秒，无精英）
     duration: 19,            // 18 → 19 秒
@@ -66,21 +88,48 @@ const STAGE_TWEAKS = {
   },
   3: { // 第一级 · 第 4 关 · 杀机四伏（原 19 秒，3% 精英概率）
     duration: 20,            // 19 → 20 秒
-    hpMul: 1.26,             // 生存能力：原 ×1.225 → ×1.26（+2.9%）
-    dmgMul: 1.15,            // 伤害输出：原 ×1.105 → ×1.15（+4.1%）
+    hpMul: 1.27,             // 生存能力：原 ×1.225 → ×1.27
+    dmgMul: 1.17,            // 伤害输出：原 ×1.105 → ×1.17
     speedMul: 1.05,
     shootCdMul: 0.87,        // 孢伞菇射击间隔 -13%
     bulletSpeedMul: 1.07,    // 敌方弹丸速度 +7%
-    spawnBase: 0.81,         // 出怪间隔 0.842 → 0.81 秒
-    cap: 34,                 // 同屏上限 31 → 34
-    batchExtra: 0.40,        // 0.395 → 0.40
-    batchThird: 0.20,        // 0.184 → 0.20
+    spawnBase: 0.80,         // 出怪间隔 0.842 → 0.80 秒
+    cap: 35,                 // 同屏上限 31 → 35
+    batchExtra: 0.42,        // 0.395 → 0.42
+    batchThird: 0.21,        // 0.184 → 0.21
     graceT: 2.5,             // 开局 2.5 秒缓冲
     graceSpawnMul: 1.15,     // 缓冲期出怪间隔 ×1.15
     enemyWeights: [0.43, 0.33, 0.24],
     clearBonus: 22,          // 清关星屑 20 → 22
   },
 };
+
+/* 全局抬升（作用于第 5 关起的所有清剿关，以及全部精英 / 首领关，四个大级通用）
+ *  - 清剿关：生命 +5%、伤害 +7%、移速 +3%、射击间隔 ×0.93、弹速 +4%、
+ *            出怪间隔 ×0.975、多怪概率各 +1.5%、同屏上限 +2
+ *            （综合威胁约 +17%，且不改变各大级 / 各关之间的相对难度比例）
+ *  - 第 10 / 19 关精英：生命 +0.03、伤害 +0.03、小怪上限 +1、补怪间隔 ×0.94
+ *  - 第 20 关首领：生命 +0.15、伤害 +0.03、小怪上限 +1、补怪间隔 ×0.94 */
+const GLOBAL_LIFT = {
+  wave: { hp: 1.05, dmg: 1.07, speed: 1.03, shootCd: 0.93, bullet: 1.04, spawn: 0.975, batch2: 0.015, batch3: 0.015, cap: 2 },
+  miniHpAdd: 0.03, miniDmgAdd: 0.03,
+  bossHpAdd: 0.15, bossDmgAdd: 0.03,
+  addCapAdd: 1, addIntervalMul: 0.94,
+};
+function liftWaveSpec(s) {
+  const L = GLOBAL_LIFT.wave, r4 = v => Math.round(v * 10000) / 10000;
+  return Object.assign({}, s, {
+    hpMul: r4(s.hpMul * L.hp),
+    dmgMul: r4(s.dmgMul * L.dmg),
+    speedMul: L.speed,
+    shootCdMul: L.shootCd,
+    bulletSpeedMul: L.bullet,
+    spawnBase: r4(s.spawnBase * L.spawn),
+    batchExtra: r4(Math.min(0.75, s.batchExtra + L.batch2)),
+    batchThird: r4(Math.min(0.45, (s.batchThird || 0) + L.batch3)),
+    cap: s.cap + L.cap,
+  });
+}
 
 const RARITY = {
   common:    { name: '普通', color: '#b9c4d9', glow: 'rgba(185,196,217,.28)' },
@@ -248,7 +297,7 @@ function getStageSpec(chapter, idx) {
   const bossKey = bio.boss;
   const mult = 1 + chapter * 0.35;
   const firstElite = Math.floor((STAGES_PER_CHAPTER - 2) / 2); // 20 关 → 第 10 关（idx 9）
-  // 第一级 · 前段关卡专属强化（仅第 1 / 3 / 4 关；第 2、5 关及以后走原曲线）
+  // 第一级 · 第 1~4 关单独精调（其余关卡走基础曲线 + GLOBAL_LIFT 全局抬升）
   const early = chapter === 0 ? STAGE_TWEAKS[idx] : null;
   if (early) {
     const earlyElite = idx >= 3 ? Math.min(0.11, 0.03 + (idx - 3) * 0.008) : 0;
@@ -260,27 +309,32 @@ function getStageSpec(chapter, idx) {
     // 第 20 关：完整首领，生命与伤害额外强化，作为 20 关长线的终点
     return {
       type: 'boss', label: '首领战', duration: 0, bossKey, mini: false,
-      hpMul: 3.0, dmgMul: 1.15,
-      clearBonus: Math.round(60 * mult), addCap: 6, addInterval: 2.4,
+      hpMul: 3.0 + GLOBAL_LIFT.bossHpAdd, dmgMul: 1.15 + GLOBAL_LIFT.bossDmgAdd,
+      clearBonus: Math.round(60 * mult),
+      addCap: 6 + GLOBAL_LIFT.addCapAdd, addInterval: 2.4 * GLOBAL_LIFT.addIntervalMul,
     };
   }
   if (idx === STAGES_PER_CHAPTER - 2) {
     // 第 19 关：强化精英（比第 10 关的精英更硬、更痛）
     return {
       type: 'elite', label: '精英试炼 · 深层', duration: 0, bossKey, mini: true,
-      hpMul: 0.6, dmgMul: 0.95, clearBonus: Math.round(46 * mult), addCap: 7, addInterval: 2.3,
+      hpMul: 0.6 + GLOBAL_LIFT.miniHpAdd, dmgMul: 0.95 + GLOBAL_LIFT.miniDmgAdd,
+      clearBonus: Math.round(46 * mult),
+      addCap: 7 + GLOBAL_LIFT.addCapAdd, addInterval: 2.3 * GLOBAL_LIFT.addIntervalMul,
     };
   }
   if (idx === firstElite) {
     // 第 10 关：前半程精英
     return {
       type: 'elite', label: '精英试炼', duration: 0, bossKey, mini: true,
-      hpMul: 0.45, dmgMul: 0.9, clearBonus: Math.round(36 * mult), addCap: 6, addInterval: 2.7,
+      hpMul: 0.45 + GLOBAL_LIFT.miniHpAdd, dmgMul: 0.9 + GLOBAL_LIFT.miniDmgAdd,
+      clearBonus: Math.round(36 * mult),
+      addCap: 6 + GLOBAL_LIFT.addCapAdd, addInterval: 2.7 * GLOBAL_LIFT.addIntervalMul,
     };
   }
   const w = idx < firstElite ? idx : idx - 1; // 清剿进度 0~16（跨过第 10 关后继续爬升）
   const duration = WAVE_DURATIONS[clampStageWave(w)];
-  return {
+  return liftWaveSpec({
     type: 'wave', label: WAVE_STAGE_LABELS[clampStageWave(w)], duration,
     eliteChance: w >= 3 ? Math.min(0.11, 0.03 + (w - 3) * 0.008) : 0,
     spawnBase: Math.max(0.5, 0.92 - w * 0.026),
@@ -290,7 +344,7 @@ function getStageSpec(chapter, idx) {
     hpMul: 1 + w * 0.075,
     dmgMul: 1 + w * 0.035,
     clearBonus: Math.round((14 + w * 2.1) * mult),
-  };
+  });
 }
 function clampStageWave(w) {
   return Math.max(0, Math.min(WAVE_DURATIONS.length - 1, w));
