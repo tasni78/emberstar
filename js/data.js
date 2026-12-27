@@ -19,30 +19,67 @@ const WAVE_STAGE_LABELS = [
   '深入腹地', '敌潮再临', '暗影追击', '危机加剧', '铁壁合围', '绝境突围', '破晓之前', '终局序曲',
 ];
 
-/* 第一关专属强化（只作用于 第一级·第 1 关；第 2 关起仍走原曲线，避免难度突增）
- * 设计思路：开局前 3 秒放缓刷怪，给新手读招与站位的时间；随后提高出怪密度、
- * 单只生存 / 伤害 / 移速，以及孢伞菇的射击频率与弹速，让「初入试炼」真正有压迫感。
- * 已按初始猎手（生命 100 · 攻击 12 · 2.6 发/秒）校核：
- *   - 翠影史莱姆：生命 22→24（2 发变 3 发），伤害 8→9.0，移速 33→35
- *   - 针尾妖蜂：  生命 16→17.6（仍 2 发），伤害 7→7.8，移速 57→60
- *   - 孢伞菇：    生命 30→33（仍 3 发），伤害 9→10.1，射击间隔 ×0.85、弹速 ×1.08
- * 综合强度介于原第 2~3 关之间、接近原第 3 关，第一关依然不刷精英。
- * 第一关全程星屑约 +25%、清关奖励 14→18，作为加难的回报。 */
-const STAGE1_TWEAK = {
-  duration: 16,            // 15 → 16 秒
-  hpMul: 1.10,             // 生存能力 +10%
-  dmgMul: 1.12,            // 伤害输出 +12%
-  speedMul: 1.06,          // 移动速度 +6%
-  shootCdMul: 0.85,        // 远程敌人射击间隔 -15%
-  bulletSpeedMul: 1.08,    // 敌方弹丸速度 +8%
-  spawnBase: 0.88,         // 出怪间隔 0.92 → 0.88 秒
-  cap: 30,                 // 同屏上限 26 → 30
-  batchExtra: 0.36,        // 一次刷 2 只的概率 0.32 → 0.36
-  batchThird: 0.05,        // 一次刷 3 只的概率 0 → 0.05
-  graceT: 3.0,             // 开局 3 秒缓冲期
-  graceSpawnMul: 1.4,      // 缓冲期内出怪间隔 ×1.4（约 1.23 秒，比原来还从容）
-  enemyWeights: [0.43, 0.33, 0.24], // 略微提高孢伞菇占比（0.48 / 0.28 / 0.24）
-  clearBonus: 18,          // 清关星屑 14 → 18
+/* 第一级 · 前段关卡专属强化（v10：只作用于第 1 / 3 / 4 关）
+ * 第 2 关、第 5 关及以后全部保持原曲线，避免连锁改难导致中后段失衡。
+ * 共同思路：开局前几秒放缓刷怪给玩家读招站位的时间，之后提高出怪密度、
+ * 单只生存 / 伤害 / 移速，以及孢伞菇的射击频率与弹速，让敌潮真正有压迫感。
+ * 数值按初始猎手（生命 100 · 攻击 12 · 2.6 发/秒）与相邻关卡强度校核：
+ *   - 第 1 关（原 15 秒）：生命 ×1.10、伤害 ×1.12 → 史莱姆 24.2（2 发变 3 发）、
+ *     孢伞菇 33（仍 3 发）、妖蜂 17.6（仍 2 发）；强度≈原第 2~3 关。
+ *   - 第 3 关（原 18 秒）：生命 ×1.15→×1.19、伤害 ×1.07→×1.16 →
+ *     史莱姆 26.2（3 发）、孢伞菇 35.7（仍 3 发）、妖蜂 19.0（仍 2 发）；强度≈原第 4~5 关。
+ *   - 第 4 关（原 19 秒）：生命 ×1.225→×1.26、伤害 ×1.105→×1.15 →
+ *     史莱姆 27.7（3 发）、孢伞菇 37.8（仍 4 发）、妖蜂 20.2（仍 2 发）；强度≈原第 5~6 关。
+ * 三关依然不新增精英（第 4 关沿用原 3% 精英概率），清关星屑同步小幅上调。 */
+const STAGE_TWEAKS = {
+  0: { // 第一级 · 第 1 关 · 初入试炼
+    duration: 16,            // 15 → 16 秒
+    hpMul: 1.10,             // 生存能力 +10%（原 ×1.00）
+    dmgMul: 1.12,            // 伤害输出 +12%（原 ×1.00）
+    speedMul: 1.06,          // 移动速度 +6%
+    shootCdMul: 0.85,        // 远程敌人射击间隔 -15%
+    bulletSpeedMul: 1.08,    // 敌方弹丸速度 +8%
+    spawnBase: 0.88,         // 出怪间隔 0.92 → 0.88 秒
+    cap: 30,                 // 同屏上限 26 → 30
+    batchExtra: 0.36,        // 一次刷 2 只的概率 0.32 → 0.36
+    batchThird: 0.05,        // 一次刷 3 只的概率 0 → 0.05
+    graceT: 3.0,             // 开局 3 秒缓冲期
+    graceSpawnMul: 1.4,      // 缓冲期内出怪间隔 ×1.4（约 1.23 秒，比原来还从容）
+    enemyWeights: [0.43, 0.33, 0.24], // 略微提高孢伞菇占比（0.48 / 0.28 / 0.24）
+    clearBonus: 18,          // 清关星屑 14 → 18
+  },
+  2: { // 第一级 · 第 3 关 · 渐入险境（原 18 秒，无精英）
+    duration: 19,            // 18 → 19 秒
+    hpMul: 1.19,             // 生存能力：原 ×1.15 → ×1.19（+3.5%）
+    dmgMul: 1.16,            // 伤害输出：原 ×1.07 → ×1.16（+8.4%）
+    speedMul: 1.05,
+    shootCdMul: 0.86,        // 孢伞菇射击间隔 -14%
+    bulletSpeedMul: 1.07,    // 敌方弹丸速度 +7%
+    spawnBase: 0.85,         // 出怪间隔 0.868 → 0.85 秒
+    cap: 33,                 // 同屏上限 30 → 33
+    batchExtra: 0.39,        // 0.37 → 0.39
+    batchThird: 0.12,        // 0.10 → 0.12
+    graceT: 2.5,             // 开局 2.5 秒缓冲
+    graceSpawnMul: 1.2,      // 缓冲期出怪间隔 ×1.2
+    enemyWeights: [0.43, 0.33, 0.24],
+    clearBonus: 21,          // 清关星屑 18 → 21
+  },
+  3: { // 第一级 · 第 4 关 · 杀机四伏（原 19 秒，3% 精英概率）
+    duration: 20,            // 19 → 20 秒
+    hpMul: 1.26,             // 生存能力：原 ×1.225 → ×1.26（+2.9%）
+    dmgMul: 1.15,            // 伤害输出：原 ×1.105 → ×1.15（+4.1%）
+    speedMul: 1.05,
+    shootCdMul: 0.87,        // 孢伞菇射击间隔 -13%
+    bulletSpeedMul: 1.07,    // 敌方弹丸速度 +7%
+    spawnBase: 0.81,         // 出怪间隔 0.842 → 0.81 秒
+    cap: 34,                 // 同屏上限 31 → 34
+    batchExtra: 0.40,        // 0.395 → 0.40
+    batchThird: 0.20,        // 0.184 → 0.20
+    graceT: 2.5,             // 开局 2.5 秒缓冲
+    graceSpawnMul: 1.15,     // 缓冲期出怪间隔 ×1.15
+    enemyWeights: [0.43, 0.33, 0.24],
+    clearBonus: 22,          // 清关星屑 20 → 22
+  },
 };
 
 const RARITY = {
@@ -211,20 +248,13 @@ function getStageSpec(chapter, idx) {
   const bossKey = bio.boss;
   const mult = 1 + chapter * 0.35;
   const firstElite = Math.floor((STAGES_PER_CHAPTER - 2) / 2); // 20 关 → 第 10 关（idx 9）
-  // 第一级 · 第 1 关：专属强化配置（只影响这一关，第 2 关起回到原曲线）
-  if (chapter === 0 && idx === 0) {
-    const t = STAGE1_TWEAK;
-    return {
-      type: 'wave', label: WAVE_STAGE_LABELS[0], duration: t.duration,
-      eliteChance: 0,
-      spawnBase: t.spawnBase, cap: t.cap,
-      batchExtra: t.batchExtra, batchThird: t.batchThird,
-      hpMul: t.hpMul, dmgMul: t.dmgMul,
-      speedMul: t.speedMul, shootCdMul: t.shootCdMul, bulletSpeedMul: t.bulletSpeedMul,
-      graceT: t.graceT, graceSpawnMul: t.graceSpawnMul,
-      enemyWeights: t.enemyWeights,
-      clearBonus: t.clearBonus,
-    };
+  // 第一级 · 前段关卡专属强化（仅第 1 / 3 / 4 关；第 2、5 关及以后走原曲线）
+  const early = chapter === 0 ? STAGE_TWEAKS[idx] : null;
+  if (early) {
+    const earlyElite = idx >= 3 ? Math.min(0.11, 0.03 + (idx - 3) * 0.008) : 0;
+    return Object.assign({
+      type: 'wave', label: WAVE_STAGE_LABELS[clampStageWave(idx)], eliteChance: earlyElite,
+    }, early);
   }
   if (idx === STAGES_PER_CHAPTER - 1) {
     // 第 20 关：完整首领，生命与伤害额外强化，作为 20 关长线的终点
