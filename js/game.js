@@ -485,7 +485,7 @@
 
     // —— 生态装饰 ——
     if (bio.ambient === 'leaf') {
-      for (let i = 0; i < 36; i++) {
+      for (let i = 0; i < 56; i++) {
         const x = Math.round(A.x + 8 + r() * (A.w - 16)), y = Math.round(A.y + 8 + r() * (A.h - 16));
         const t = r();
         if (t < 0.45) { // 小花
@@ -502,8 +502,38 @@
           g.fillStyle = '#e2574c'; g.fillRect(x - 1, y, 3, 1); g.fillStyle = '#ffe6c4'; g.fillRect(x, y, 1, 1);
         }
       }
+      // 林间浅水洼：深色水面 + 一两点亮斑反光
+      for (let i = 0; i < 3; i++) {
+        const x = Math.round(A.x + 34 + r() * (A.w - 68)), y = Math.round(A.y + 34 + r() * (A.h - 68));
+        if (dist(x, y, ccx, ccy) < 56) continue;
+        const rx = 12 + r() * 9, ry = 4 + r() * 2.5;
+        for (let dy = -Math.round(ry); dy <= Math.round(ry); dy++) {
+          const w = Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))) * rx;
+          if (w < 1) continue;
+          g.fillStyle = '#14332f'; g.globalAlpha = 0.6;
+          g.fillRect(Math.round(x - w), Math.round(y + dy), Math.round(w * 2), 1);
+        }
+        g.fillStyle = '#5fd0c0'; g.globalAlpha = 0.34;
+        g.fillRect(Math.round(x - rx * 0.5), Math.round(y - 1), Math.round(rx * 0.7), 1);
+        g.fillStyle = '#d8fbff'; g.globalAlpha = 0.6;
+        g.fillRect(Math.round(x + rx * 0.15), Math.round(y + 1), 2, 1);
+        g.fillRect(Math.round(x - rx * 0.35), Math.round(y), 1, 1);
+        g.globalAlpha = 1;
+      }
+      // 发光苔菇 & 萤石碎屑：给林地加一点冷色亮点
+      for (let i = 0; i < 12; i++) {
+        const x = Math.round(A.x + 12 + r() * (A.w - 24)), y = Math.round(A.y + 12 + r() * (A.h - 24));
+        if (r() < 0.6) {
+          g.fillStyle = '#dfeec4'; g.fillRect(x, y + 1, 1, 2);
+          g.fillStyle = '#9fe8ff'; g.fillRect(x - 1, y, 3, 1);
+          g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1);
+        } else {
+          g.fillStyle = '#8ff0d0'; g.globalAlpha = 0.55; g.fillRect(x, y, 1, 1);
+          g.fillStyle = '#eafff6'; g.fillRect(x, y, 1, 1); g.globalAlpha = 1;
+        }
+      }
     } else if (bio.ambient === 'snow') {
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 46; i++) {
         const x = Math.round(A.x + 8 + r() * (A.w - 16)), y = Math.round(A.y + 8 + r() * (A.h - 16));
         if (r() < 0.55) { // 雪堆
           const len = 3 + Math.floor(r() * 4);
@@ -515,8 +545,39 @@
         }
         g.globalAlpha = 1;
       }
+      // 冻结的冰湖面：浅蓝冰面 + 白色裂纹与高光
+      for (let i = 0; i < 3; i++) {
+        const x = Math.round(A.x + 36 + r() * (A.w - 72)), y = Math.round(A.y + 36 + r() * (A.h - 72));
+        if (dist(x, y, ccx, ccy) < 56) continue;
+        const rx = 13 + r() * 10, ry = 5 + r() * 3;
+        for (let dy = -Math.round(ry); dy <= Math.round(ry); dy++) {
+          const w = Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))) * rx;
+          if (w < 1) continue;
+          g.fillStyle = '#3b6f9e'; g.globalAlpha = 0.5;
+          g.fillRect(Math.round(x - w), Math.round(y + dy), Math.round(w * 2), 1);
+        }
+        g.fillStyle = '#cfefff'; g.globalAlpha = 0.42;
+        g.fillRect(Math.round(x - rx * 0.55), Math.round(y - 1), Math.round(rx * 0.8), 1);
+        g.fillStyle = '#ffffff'; g.globalAlpha = 0.55;
+        g.fillRect(Math.round(x - rx * 0.2), Math.round(y + 1), 3, 1);
+        g.fillRect(Math.round(x + rx * 0.3), Math.round(y - 1), 2, 1);
+        g.globalAlpha = 1;
+      }
+      // 雪丘与冰晶碎粒
+      for (let i = 0; i < 14; i++) {
+        const x = Math.round(A.x + 12 + r() * (A.w - 24)), y = Math.round(A.y + 12 + r() * (A.h - 24));
+        if (r() < 0.55) {
+          const w = 4 + Math.floor(r() * 4);
+          g.fillStyle = '#9fc4e6'; g.globalAlpha = 0.3; g.fillRect(x, y, w, 1); g.fillRect(x + 1, y - 1, w - 2, 1); g.fillRect(x + 2, y - 2, w - 4, 1);
+          g.fillStyle = '#ffffff'; g.globalAlpha = 0.5; g.fillRect(x + 2, y - 3, Math.max(1, w - 4), 1);
+        } else {
+          g.fillStyle = '#d6f6ff'; g.globalAlpha = 0.5 + r() * 0.3;
+          g.fillRect(x, y, 2, 1); g.fillRect(x, y - 1, 1, 1);
+        }
+        g.globalAlpha = 1;
+      }
     } else if (bio.ambient === 'ember') {
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 40; i++) {
         let x = Math.round(A.x + 10 + r() * (A.w - 20)), y = Math.round(A.y + 10 + r() * (A.h - 20));
         if (r() < 0.6) { // 发光裂纹
           const segs = 2 + Math.floor(r() * 3);
@@ -529,8 +590,38 @@
         }
         g.globalAlpha = 1;
       }
+      // 熔岩浅坑：焦黑坑沿 + 橙红岩浆芯
+      for (let i = 0; i < 3; i++) {
+        const x = Math.round(A.x + 36 + r() * (A.w - 72)), y = Math.round(A.y + 36 + r() * (A.h - 72));
+        if (dist(x, y, ccx, ccy) < 56) continue;
+        const rx = 11 + r() * 8, ry = 4 + r() * 2.5;
+        for (let dy = -Math.round(ry) - 1; dy <= Math.round(ry) + 1; dy++) {
+          const w = Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 1) * (ry + 1)))) * (rx + 1.5);
+          if (w < 1) continue;
+          g.fillStyle = '#1c0d10'; g.globalAlpha = 0.75;
+          g.fillRect(Math.round(x - w), Math.round(y + dy), Math.round(w * 2), 1);
+        }
+        for (let dy = -Math.round(ry); dy <= Math.round(ry); dy++) {
+          const w = Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))) * rx * 0.72;
+          if (w < 1) continue;
+          g.fillStyle = dy < 0 ? '#ff7a2f' : '#c9421c'; g.globalAlpha = 0.85;
+          g.fillRect(Math.round(x - w), Math.round(y + dy), Math.round(w * 2), 1);
+        }
+        g.fillStyle = '#ffe27a'; g.globalAlpha = 0.9;
+        g.fillRect(Math.round(x - rx * 0.3), Math.round(y - 1), Math.round(rx * 0.5), 1);
+        g.globalAlpha = 0.4; g.fillStyle = '#ffb347';
+        g.fillRect(Math.round(x - rx * 0.6), Math.round(y - 2), 2, 1); g.fillRect(Math.round(x + rx * 0.3), Math.round(y + 1), 1, 1);
+        g.globalAlpha = 1;
+      }
+      // 飞溅的余烬碎粒
+      for (let i = 0; i < 12; i++) {
+        const x = Math.round(A.x + 12 + r() * (A.w - 24)), y = Math.round(A.y + 12 + r() * (A.h - 24));
+        g.fillStyle = r() < 0.5 ? '#ffb03d' : '#ff5a2a'; g.globalAlpha = 0.35 + r() * 0.35;
+        g.fillRect(x, y, r() < 0.4 ? 2 : 1, 1);
+        g.globalAlpha = 1;
+      }
     } else {
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 42; i++) {
         const x = Math.round(A.x + 12 + r() * (A.w - 30)), y = Math.round(A.y + 12 + r() * (A.h - 28));
         if (r() < 0.62) { // 虚空符文
           g.fillStyle = r() < 0.5 ? '#d18bff' : '#7fe6ff'; g.globalAlpha = 0.32 + r() * 0.25;
@@ -547,7 +638,86 @@
         }
         g.globalAlpha = 1;
       }
+      // 虚空晶簇与星尘
+      for (let i = 0; i < 9; i++) {
+        const x = Math.round(A.x + 16 + r() * (A.w - 32)), y = Math.round(A.y + 16 + r() * (A.h - 32));
+        if (r() < 0.5) {
+          const h = 3 + Math.floor(r() * 4), col = r() < 0.5 ? '#7fe6ff' : '#d18bff';
+          g.fillStyle = '#120c27'; g.globalAlpha = 0.65; g.fillRect(x - 1, y - h + 1, 5, h + 1);
+          g.fillStyle = col; g.globalAlpha = 0.6; g.fillRect(x + 1, y - h, 1, h); g.fillRect(x, y - Math.ceil(h / 2), 3, 1);
+          g.fillStyle = '#ffffff'; g.globalAlpha = 0.65; g.fillRect(x + 1, y - h, 1, 1);
+        } else {
+          g.fillStyle = '#fff2ff'; g.globalAlpha = 0.4 + r() * 0.3; g.fillRect(x, y, 1, 1);
+          g.fillStyle = '#d18bff'; g.globalAlpha = 0.3; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3);
+        }
+        g.globalAlpha = 1;
+      }
     }
+    g.restore();
+
+    // —— 中心星纹地刻：断续星环 + 四向菱标（暗刻阴影 + 高光两层，刻在花草之上更清晰） ——
+    g.save();
+    for (let pass = 0; pass < 2; pass++) {
+      g.fillStyle = pass === 0 ? 'rgba(6,12,10,.6)' : '#ffe9a8';
+      const oy = pass === 0 ? 1 : 0;
+      for (let k = 0; k < 56; k++) {
+        if (k % 7 === 1 || k % 7 === 4) continue; // 留出断口，呈古老刻痕感
+        const a = k / 56 * TAU;
+        const rx = Math.round(ccx + Math.cos(a) * 46), ry = Math.round(ccy + Math.sin(a) * 46) + oy;
+        g.globalAlpha = pass === 0 ? 0.55 : (k % 7 === 0 ? 0.58 : 0.36);
+        g.fillRect(rx, ry, 2, 1);
+        if (pass === 1 && k % 7 === 0) g.fillRect(rx + 1, ry - 1, 1, 1);
+      }
+      for (let k = 0; k < 8; k++) {
+        const a = k / 8 * TAU + Math.PI / 8;
+        const rx = Math.round(ccx + Math.cos(a) * 34), ry = Math.round(ccy + Math.sin(a) * 34) + oy;
+        g.globalAlpha = pass === 0 ? 0.45 : 0.4;
+        g.fillRect(rx - 1, ry, 3, 1); g.fillRect(rx, ry - 1, 1, 3);
+      }
+      for (const [ox, oy2] of [[0, -53], [53, 0], [0, 53], [-53, 0]]) {
+        const rx = Math.round(ccx + ox), ry = Math.round(ccy + oy2) + oy;
+        g.globalAlpha = pass === 0 ? 0.5 : 0.55;
+        g.fillRect(rx - 2, ry, 5, 1); g.fillRect(rx - 1, ry - 1, 3, 3); g.fillRect(rx, ry - 2, 1, 5);
+      }
+    }
+    g.restore();
+
+    // —— 地面光斑：像素抖动的柔光池，给平面地面加一点明暗层次 ——
+    g.save();
+    g.beginPath(); g.rect(A.x, A.y, A.w, A.h); g.clip();
+    g.globalCompositeOperation = 'lighter';
+    {
+      const poolRgb = bio.ambient === 'leaf' ? '214,255,150' : bio.ambient === 'snow' ? '170,226,255' : bio.ambient === 'ember' ? '255,148,70' : '186,128,255';
+      const lr = mulberry32((seed || 1) * 7 + stageIdx * 131 + 3);
+      for (let i = 0; i < 4; i++) {
+        const px = A.x + 46 + lr() * (A.w - 92), py = A.y + 34 + lr() * (A.h - 68);
+        const R = 32 + lr() * 28;
+        g.fillStyle = 'rgb(' + poolRgb + ')';
+        for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
+          const dd = (dx * dx + dy * dy) / (R * R);
+          if (dd >= 1) continue;
+          const fall = Math.pow(1 - dd, 1.5) * 0.11;
+          if (lr() < fall * 13) { g.globalAlpha = fall; g.fillRect(Math.round(px + dx), Math.round(py + dy), 2, 2); }
+        }
+      }
+    }
+    g.restore();
+
+    // —— 场地内缘暗影：让活动区像一块下凹的林间空地 ——
+    g.save();
+    g.beginPath(); g.rect(A.x, A.y, A.w, A.h); g.clip();
+    let edge = g.createLinearGradient(0, A.y, 0, A.y + 22);
+    edge.addColorStop(0, 'rgba(0,0,0,.3)'); edge.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = edge; g.fillRect(A.x, A.y, A.w, 22);
+    edge = g.createLinearGradient(0, A.y + A.h - 16, 0, A.y + A.h);
+    edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,.28)');
+    g.fillStyle = edge; g.fillRect(A.x, A.y + A.h - 16, A.w, 16);
+    edge = g.createLinearGradient(A.x, 0, A.x + 16, 0);
+    edge.addColorStop(0, 'rgba(0,0,0,.28)'); edge.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = edge; g.fillRect(A.x, A.y, 16, A.h);
+    edge = g.createLinearGradient(A.x + A.w - 16, 0, A.x + A.w, 0);
+    edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,.28)');
+    g.fillStyle = edge; g.fillRect(A.x + A.w - 16, A.y, 16, A.h);
     g.restore();
 
     // —— 边框纹理 ——
@@ -561,6 +731,14 @@
       }
     }
     g.globalAlpha = 1;
+    // 边框四角星钻镶饰
+    for (const [cx, cy] of [[6, 6], [W - 7, 6], [6, H - 7], [W - 7, H - 7]]) {
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(cx - 3, cy - 3, 7, 7);
+      g.fillStyle = bio.accent; g.globalAlpha = 0.5;
+      g.fillRect(cx - 2, cy, 5, 1); g.fillRect(cx, cy - 2, 1, 5); g.fillRect(cx - 1, cy - 1, 3, 3);
+      g.fillStyle = '#ffffff'; g.globalAlpha = 0.75; g.fillRect(cx, cy, 1, 1);
+    }
+    g.globalAlpha = 1;
     // 边框内描边
     g.fillStyle = 'rgba(0,0,0,.42)';
     g.fillRect(A.x - 2, A.y - 2, A.w + 4, 2); g.fillRect(A.x - 2, A.y + A.h, A.w + 4, 2);
@@ -568,6 +746,180 @@
     g.fillStyle = 'rgba(255,255,255,.05)';
     g.fillRect(A.x, A.y, A.w, 1); g.fillRect(A.x, A.y, 1, A.h);
     return c;
+  }
+
+  /* ============================================================
+   *  前景框景 & 环境光（v9 画面细节）
+   * ============================================================ */
+  function pixBlob(g, cx, cy, rx, ry, col, alpha) {
+    g.fillStyle = col; if (alpha !== undefined) g.globalAlpha = alpha;
+    for (let dy = -Math.round(ry); dy <= Math.round(ry); dy++) {
+      const w = Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))) * rx;
+      if (w < 1) continue;
+      g.fillRect(Math.round(cx - w), Math.round(cy + dy), Math.round(w * 2), 1);
+    }
+  }
+
+  const fgCache = {};
+  function buildForeground(stageIdx) {
+    if (fgCache[stageIdx]) return fgCache[stageIdx];
+    const bio = BIOMES[stageIdx] || BIOMES[0];
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const r = mulberry32(9001 + stageIdx * 733);
+    const kind = bio.ambient;
+
+    // 四角前景团块（略微探入活动区边角，形成取景框的纵深感）
+    const corners = [
+      [A.x - 8, A.y - 10, 1, 1], [A.x + A.w + 8, A.y - 10, -1, 1],
+      [A.x - 8, A.y + A.h + 6, 1, -1], [A.x + A.w + 8, A.y + A.h + 6, -1, -1],
+    ];
+    if (kind === 'leaf') {
+      for (const [cx, cy, sx, sy] of corners) {
+        pixBlob(g, cx, cy, 24 + r() * 5, 16 + r() * 4, '#0a1d17', 0.94);
+        pixBlob(g, cx + sx * 10, cy + sy * 5, 15 + r() * 5, 10 + r() * 3, '#10281e', 0.92);
+        pixBlob(g, cx + sx * 16, cy + sy * 11, 9 + r() * 3, 6 + r() * 2, '#173627', 0.9);
+        // 叶尖高光与浆果
+        for (let i = 0; i < 8; i++) {
+          const fx = cx + sx * (4 + r() * 22), fy = cy + sy * (4 + r() * 16);
+          g.fillStyle = r() < 0.5 ? '#2e6b45' : '#3f8a55'; g.globalAlpha = 0.75;
+          g.fillRect(Math.round(fx), Math.round(fy), 2, 1);
+          if (r() < 0.4) g.fillRect(Math.round(fx) + 1, Math.round(fy) - 1, 1, 1);
+        }
+        for (let i = 0; i < 3; i++) {
+          const fx = Math.round(cx + sx * (8 + r() * 16)), fy = Math.round(cy + sy * (5 + r() * 10));
+          g.fillStyle = r() < 0.5 ? '#ffd166' : '#8ff0d0'; g.globalAlpha = 0.85;
+          g.fillRect(fx, fy, 1, 1); g.globalAlpha = 0.35; g.fillRect(fx - 1, fy, 3, 1);
+        }
+      }
+      // 顶部垂下的藤叶与底边草叶
+      for (let x = 26; x < W - 26; x += 26 + Math.floor(r() * 22)) {
+        if (r() < 0.45) continue;
+        const len = 4 + Math.floor(r() * 7);
+        g.globalAlpha = 0.9; g.fillStyle = '#0d231b';
+        g.fillRect(x, 0, 1, 4 + len); g.fillRect(x + 2, 0, 1, 3 + len * 0.6);
+        g.fillStyle = '#1d4a33'; g.globalAlpha = 0.85;
+        g.fillRect(x - 1, 3 + len, 3, 1); g.fillRect(x + 2, 2 + len * 0.6, 2, 1);
+        if (r() < 0.35) { g.fillStyle = '#ffd166'; g.globalAlpha = 0.7; g.fillRect(x, 4 + len, 1, 1); }
+      }
+      for (let x = 20; x < W - 20; x += 16 + Math.floor(r() * 20)) {
+        if (r() < 0.5) continue;
+        const h = 2 + Math.floor(r() * 4);
+        g.fillStyle = '#0d231b'; g.globalAlpha = 0.9;
+        g.fillRect(x, H - h, 1, h); g.fillRect(x + 2, H - h + 1, 1, h - 1);
+        g.fillStyle = '#2e6b45'; g.globalAlpha = 0.6; g.fillRect(x, H - h, 1, 1);
+      }
+    } else if (kind === 'snow') {
+      for (const [cx, cy, sx, sy] of corners) {
+        pixBlob(g, cx, cy, 25 + r() * 5, 15 + r() * 4, '#091320', 0.94);
+        pixBlob(g, cx + sx * 11, cy + sy * 5, 15 + r() * 4, 9 + r() * 3, '#11213a', 0.92);
+        pixBlob(g, cx + sx * 17, cy + sy * 11, 9 + r() * 3, 6, '#1c3252', 0.9);
+        for (let i = 0; i < 7; i++) {
+          const fx = cx + sx * (4 + r() * 22), fy = cy - sy * 0 + sy * (2 + r() * 5);
+          g.fillStyle = '#cfeaff'; g.globalAlpha = 0.6; g.fillRect(Math.round(fx), Math.round(fy), 2, 1);
+        }
+      }
+      // 顶部垂冰
+      for (let x = 30; x < W - 30; x += 22 + Math.floor(r() * 26)) {
+        if (r() < 0.35) continue;
+        const len = 4 + Math.floor(r() * 9);
+        g.fillStyle = '#0a1524'; g.globalAlpha = 0.92; g.fillRect(x, 0, 3, 2 + len);
+        g.fillStyle = '#9fd4f5'; g.globalAlpha = 0.75; g.fillRect(x + 1, 2, 1, len);
+        g.fillStyle = '#e6f8ff'; g.globalAlpha = 0.9; g.fillRect(x + 1, 2 + len, 1, 1);
+      }
+      // 底边积雪
+      for (let i = 0; i < 26; i++) {
+        const x = Math.floor(r() * W), w = 4 + Math.floor(r() * 10);
+        g.fillStyle = '#dcefff'; g.globalAlpha = 0.5 + r() * 0.3;
+        g.fillRect(x, H - 2, w, 1); g.fillRect(x + 1, H - 3, Math.max(1, w - 3), 1);
+      }
+    } else if (kind === 'ember') {
+      for (const [cx, cy, sx, sy] of corners) {
+        pixBlob(g, cx, cy, 24 + r() * 5, 15 + r() * 4, '#140a0d', 0.94);
+        pixBlob(g, cx + sx * 11, cy + sy * 5, 15 + r() * 4, 9 + r() * 3, '#241114', 0.93);
+        pixBlob(g, cx + sx * 17, cy + sy * 11, 9 + r() * 3, 6, '#34181a', 0.9);
+        // 岩块边缘的余烬裂纹
+        for (let i = 0; i < 5; i++) {
+          const fx = Math.round(cx + sx * (5 + r() * 16)), fy = Math.round(cy + sy * (4 + r() * 10));
+          g.fillStyle = r() < 0.5 ? '#ff7a2f' : '#ffb347'; g.globalAlpha = 0.7;
+          g.fillRect(fx, fy, 2, 1); g.fillRect(fx + 2, fy + 1, 1, 1);
+        }
+      }
+      // 顶边垂下的焦岩钟乳
+      for (let x = 24; x < W - 24; x += 30 + Math.floor(r() * 28)) {
+        if (r() < 0.4) continue;
+        const len = 4 + Math.floor(r() * 7);
+        g.fillStyle = '#170c0e'; g.globalAlpha = 0.94;
+        g.fillRect(x, 0, 4, len); g.fillRect(x + 1, len, 2, 2);
+        g.fillStyle = '#ff7a2f'; g.globalAlpha = 0.55; g.fillRect(x + 2, len + 1, 1, 1);
+      }
+      // 底边零星火星
+      for (let i = 0; i < 22; i++) {
+        const x = Math.floor(r() * W), y = H - 1 - Math.floor(r() * 3);
+        g.fillStyle = r() < 0.5 ? '#ffb347' : '#ff5a2a'; g.globalAlpha = 0.35 + r() * 0.4;
+        g.fillRect(x, y, 1, 1);
+      }
+    } else {
+      for (const [cx, cy, sx, sy] of corners) {
+        pixBlob(g, cx, cy, 24 + r() * 5, 15 + r() * 4, '#080615', 0.94);
+        pixBlob(g, cx + sx * 11, cy + sy * 5, 14 + r() * 4, 9 + r() * 3, '#110b26', 0.93);
+        pixBlob(g, cx + sx * 16, cy + sy * 11, 9 + r() * 3, 6, '#1c1338', 0.9);
+        for (let i = 0; i < 6; i++) {
+          const fx = Math.round(cx + sx * (4 + r() * 20)), fy = Math.round(cy + sy * (3 + r() * 12));
+          g.fillStyle = r() < 0.5 ? '#b98bff' : '#7fe6ff'; g.globalAlpha = 0.65;
+          g.fillRect(fx, fy, 1, 1); g.globalAlpha = 0.25; g.fillRect(fx - 1, fy, 3, 1);
+        }
+      }
+      // 顶部与底部悬浮的虚空碎晶
+      for (let x = 28; x < W - 28; x += 30 + Math.floor(r() * 26)) {
+        if (r() < 0.35) continue;
+        const s = 2 + Math.floor(r() * 3);
+        g.fillStyle = '#1c1338'; g.globalAlpha = 0.94; g.fillRect(x, 2, s, s + 2);
+        g.fillStyle = r() < 0.5 ? '#b98bff' : '#7fe6ff'; g.globalAlpha = 0.75; g.fillRect(x + 1, 3, 1, s);
+        g.fillStyle = '#ffffff'; g.globalAlpha = 0.8; g.fillRect(x + 1, 3, 1, 1);
+      }
+      for (let i = 0; i < 20; i++) {
+        const x = Math.floor(r() * W), y = H - 1 - Math.floor(r() * 4);
+        g.fillStyle = r() < 0.5 ? '#d18bff' : '#7fe6ff'; g.globalAlpha = 0.3 + r() * 0.35;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    g.globalAlpha = 1;
+    fgCache[stageIdx] = c;
+    return c;
+  }
+
+  // 屏幕空间的前景框景：轻微随风摆动，不随镜头震动
+  function drawForeground(stageIdx) {
+    const fg = buildForeground(stageIdx);
+    const sway = Math.round(Math.sin(clock * 0.8) * 1.1);
+    ctx.save();
+    ctx.drawImage(fg, sway, 0);
+    ctx.restore();
+  }
+
+  // 环境柔光：斜向光柱（各境地配色不同，透明度极低，只负责氛围）
+  function drawAtmosphere(stageIdx) {
+    const bio = BIOMES[stageIdx] || BIOMES[0];
+    const t = clock;
+    const col = bio.ambient === 'leaf' ? '214,255,150' : bio.ambient === 'snow' ? '170,226,255' : bio.ambient === 'ember' ? '255,150,70' : '190,130,255';
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const bx = 52 + i * 150 + Math.sin(t * 0.24 + i * 1.9) * 14;
+      const w = 24 + i * 6;
+      const a = 0.032 + 0.014 * Math.sin(t * 0.55 + i * 0.8);
+      const grd = ctx.createLinearGradient(bx, 0, bx + 110, A.y + A.h);
+      grd.addColorStop(0, 'rgba(' + col + ',' + a + ')');
+      grd.addColorStop(0.72, 'rgba(' + col + ',' + (a * 0.5) + ')');
+      grd.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.moveTo(bx - w, 0); ctx.lineTo(bx + w, 0);
+      ctx.lineTo(bx + w + 128, A.y + A.h); ctx.lineTo(bx - w + 88, A.y + A.h);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
   }
 
   function genObstacles(stageIdx, seed) {
@@ -700,6 +1052,8 @@
     draws.sort((a, b) => a.y - b.y);
     for (const d of draws) d.f();
     drawAmbientArray(menu.ambient);
+    drawAtmosphere(0);
+    drawForeground(0);
     ctx.drawImage(vignetteDark, 0, 0);
   }
 
@@ -2877,7 +3231,7 @@
       dmg: def.dmg * (elite ? 1.35 : 1) * (opts.dmgMul === undefined ? 1 : opts.dmgMul),
       xp: (def.xp || 0) * (elite ? 4 : 1) * (opts.xpMul || 1),
       elite, isBoss: false, dead: false, hitFlash: 0, slowT: 0, slowPow: 0, burnT: 0, burnDps: 0, burnTick: 0,
-      contactCd: 0, orbCd: 0, shootCd: (def.shootCd || 2) * rand(0.55, 1.3),
+      contactCd: 0, orbCd: 0, shootCd: (def.shootCd || 2) * rand(0.55, 1.3) * (opts.shootCdMul || 1),
       wobbleT: Math.random() * 6, anim: Math.random() * 6, state: 'chase', stateT: rand(0.4, 1.2),
       dashDx: 0, dashDy: 0, kx: 0, ky: 0, spawnT: 0.45, noSplit: !!opts.noSplit,
     };
@@ -2889,15 +3243,19 @@
   function spawnNormalEnemy(isAdd, eliteChance) {
     const bio = BIOMES[stage];
     const spec = game.stageSpec || getStageSpec(stage, stageNo);
-    const key = pickWeighted(bio.enemyKeys, bio.enemyWeights);
+    const isWave = spec.type === 'wave' && !isAdd;
+    // 关卡可覆盖本关的敌人权重（例如第一关略微提高孢伞菇占比）
+    const weights = (isWave && spec.enemyWeights) ? spec.enemyWeights : bio.enemyWeights;
+    const key = pickWeighted(bio.enemyKeys, weights);
     const ch = eliteChance === undefined ? (isAdd ? 0 : (spec.eliteChance || 0)) : eliteChance;
     const elite = Math.random() < ch;
     const pos = findSpawnPos(elite ? 10 : 6);
-    const isWave = spec.type === 'wave' && !isAdd;
     const e = spawnEnemy(key, pos.x, pos.y, {
       elite,
       hpMul: isWave ? spec.hpMul : 1,
       dmgMul: isWave ? spec.dmgMul : 1,
+      speedMul: isWave ? (spec.speedMul || 1) : 1,
+      shootCdMul: isWave ? (spec.shootCdMul || 1) : 1,
     });
     if (e) {
       for (let i = 0; i < 6; i++) addParticle(pos.x + rand(-6, 6), pos.y + rand(-6, 6), rand(-20, 20), rand(-30, 10), rand(0.25, 0.45), 1, elite ? '#ffcf4a' : bio.accent, 0, true);
@@ -2987,7 +3345,10 @@
     if (game.stageCleared) return;
     game.spawnT -= dt;
     if (game.spawnT <= 0) {
-      game.spawnT = spec.spawnBase * bio.spawnRate * rand(0.85, 1.15);
+      // 开局缓冲期（graceT）：出怪间隔放缓，给新手读招空间；缓冲期结束后进入完整压迫节奏
+      let base = spec.spawnBase;
+      if (spec.graceT && game.stageTime < spec.graceT) base *= (spec.graceSpawnMul || 1.4);
+      game.spawnT = base * bio.spawnRate * rand(0.85, 1.15);
       if (game.enemies.length < spec.cap) {
         const count = 1 + (Math.random() < spec.batchExtra ? 1 : 0) + (Math.random() < (spec.batchThird || 0) ? 1 : 0);
         for (let i = 0; i < count; i++) spawnNormalEnemy(false, spec.eliteChance);
@@ -3037,12 +3398,15 @@
         else { const s = Math.sin(e.wobbleT * 1.25) > 0 ? 1 : -1; vx = -dy * spd * 0.48 * s; vy = dx * spd * 0.48 * s; }
         e.shootCd -= dt * slowF;
         if (e.shootCd <= 0 && d < 178 && e.spawnT <= 0) {
-          e.shootCd = def.shootCd * rand(0.85, 1.25) * (0.85 + stage * 0.05);
+          // 关卡专属修正：第一关的孢伞菇射击更频繁、弹丸更快
+          const curSpec = game.stageSpec || {};
+          e.shootCd = def.shootCd * rand(0.85, 1.25) * (0.85 + stage * 0.05) * (curSpec.shootCdMul || 1);
           const bn = def.bn || 1, base = Math.atan2(p.y - (e.y - 2), p.x - e.x), sp = def.spread || 0.24;
+          const bSpeed = def.bs * (1 + stage * 0.04) * (curSpec.bulletSpeedMul || 1);
           for (let i = 0; i < bn; i++) {
             const a = base + (i - (bn - 1) / 2) * sp;
             const bd = e.dmg * 0.85;
-            fireEnemyBullet(e.x + Math.cos(a) * 6, e.y - 2 + Math.sin(a) * 6, a, def.bs * (1 + stage * 0.04), bd, def.color, 2.7);
+            fireEnemyBullet(e.x + Math.cos(a) * 6, e.y - 2 + Math.sin(a) * 6, a, bSpeed, bd, def.color, 2.7);
           }
           for (let i = 0; i < 3; i++) addParticle(e.x, e.y - 3, rand(-25, 25), rand(-25, 25), 0.2, 1, def.color, 0, true);
         }
@@ -3658,6 +4022,22 @@
     const bottom = e.y + e.r * 0.95;
     ellipseShadow(e.x, e.y + e.r * 0.8, e.r * (e.elite ? 1.5 : 1.15), e.r * 0.42, 'rgba(0,0,0,.3)');
 
+    // 出生预警：地面收缩的星环 + 旋转刻度，提示敌人即将落地
+    if (e.spawnT > 0) {
+      const k = clamp(1 - e.spawnT / 0.45, 0, 1);
+      const rrx = e.r + 13 * (1 - k) + 3, rry = rrx * 0.42;
+      ctx.save();
+      ctx.strokeStyle = e.elite ? '#ffcf4a' : BIOMES[stage].accent;
+      ctx.globalAlpha = 0.25 + 0.5 * k; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.8, rrx, rry, 0, 0, TAU); ctx.stroke();
+      ctx.fillStyle = e.elite ? '#ffe9a8' : '#ffffff'; ctx.globalAlpha = 0.45 + 0.45 * k;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + k * 1.7;
+        ctx.fillRect(Math.round(e.x + Math.cos(a) * rrx), Math.round(e.y + e.r * 0.8 + Math.sin(a) * rry), 1, 1);
+      }
+      ctx.restore();
+    }
+
     if (e.elite) {
       ctx.save(); ctx.strokeStyle = 'rgba(255,207,92,' + (0.34 + 0.2 * Math.sin(clock * 5 + e.id)) + ')'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.82, e.r * 1.55, e.r * 0.62, 0, 0, TAU); ctx.stroke(); ctx.restore();
@@ -3669,9 +4049,20 @@
       ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,92,225,' + (0.35 + 0.25 * Math.sin(clock * 26)) + ')';
       ctx.beginPath(); ctx.arc(e.x, e.y, 10 + Math.sin(clock * 26) * 1.5, 0, TAU); ctx.stroke(); ctx.restore();
     }
-    if (def.behavior === 'ranged' && e.shootCd < 0.45) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp(1 - e.shootCd / 0.45, 0, 1) * 0.55;
-      ctx.fillStyle = def.color || '#ffcf4a'; ctx.beginPath(); ctx.arc(e.x, e.y - 2, 7, 0, TAU); ctx.fill(); ctx.restore();
+    if (def.behavior === 'ranged' && e.shootCd < 0.55 && e.shootCd > -0.05) {
+      // 蓄力提示：核心亮球随蓄力变大 + 外圈进度弧转到头即开火
+      const k = clamp(1 - e.shootCd / 0.55, 0, 1);
+      const col = def.color || '#ffcf4a';
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = col;
+      ctx.globalAlpha = 0.08 + 0.2 * k;
+      ctx.beginPath(); ctx.arc(e.x, e.y - 2, 4 + k * 4.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(e.x, e.y - 2, 1.5 + k * 1.8, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.45 + 0.35 * k;
+      ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(e.x, e.y - 1, e.r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
+      ctx.restore();
     }
     if (e.slowT > 0) {
       ctx.save(); ctx.globalAlpha = 0.7; ctx.fillStyle = '#bff4ff';
@@ -3688,6 +4079,19 @@
 
     const flip = (def.sprite === 'wasp' || def.sprite === 'imp' || def.sprite === 'shade') ? (player.x < e.x) : false;
     drawSprite(spr, e.x, bottom - bob, { flip, scale, flash: e.hitFlash > 0, alpha: e.spawnT > 0 ? 0.55 : 1 });
+
+    // 受伤的小怪显示细血条（满血时不显示，避免画面杂乱）
+    if (!e.elite && e.spawnT <= 0 && e.hp < e.maxHp) {
+      const bw = 14, r = clamp(e.hp / e.maxHp, 0, 1);
+      const hx = Math.round(e.x - bw / 2), hy = Math.round(bottom - bob - spr.h * scale - 3);
+      ctx.fillStyle = 'rgba(8,8,18,.72)'; ctx.fillRect(hx - 1, hy - 1, bw + 2, 3);
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(hx, hy, bw, 1);
+      const fw = Math.max(1, Math.round(bw * r));
+      ctx.fillStyle = def.color || BIOMES[stage].accent;
+      ctx.fillRect(hx, hy, fw, 1);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(hx + fw - 1, hy, 1, 1);
+    }
 
     if (e.elite) {
       const ty = Math.round(bottom - bob - spr.h * scale - 4 + Math.sin(clock * 4 + e.id));
@@ -3754,6 +4158,15 @@
   function drawPlayer() {
     const p = player; if (!p || p.dead) return;
     if (p.dashT <= 0) ellipseShadow(p.x, p.y + 6.5, 6.2, 2.4, 'rgba(0,0,0,.32)');
+    // 主角微光：随角色主色的柔和光晕，让人物从地面里"浮"出来
+    if (p.dashT <= 0) {
+      const rgb = hexToRgbStr(p.char.color);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const hg = ctx.createRadialGradient(p.x, p.y + 2, 1, p.x, p.y + 2, 26);
+      hg.addColorStop(0, 'rgba(' + rgb + ',.16)'); hg.addColorStop(0.55, 'rgba(' + rgb + ',.06)'); hg.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(p.x, p.y + 2, 26, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
     const blink = p.invuln > 0 && p.hurtFlash <= 0.04 && p.dashT <= 0;
     let alpha = blink ? (Math.floor(clock * 18) % 2 === 0 ? 0.45 : 0.95) : 1;
     const spr = ART.hero[p.char.id];
@@ -4011,6 +4424,10 @@
     drawAmbientArray(game.ambient);
     if (inTutorial()) drawTutorialMarks();
     ctx.restore();
+
+    // 前景框景与环境柔光（屏幕空间，不随镜头震动）
+    drawAtmosphere(stage);
+    drawForeground(stage);
 
     // 暗角与受击反馈
     ctx.drawImage(vignetteDark, 0, 0);

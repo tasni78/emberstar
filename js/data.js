@@ -19,6 +19,32 @@ const WAVE_STAGE_LABELS = [
   '深入腹地', '敌潮再临', '暗影追击', '危机加剧', '铁壁合围', '绝境突围', '破晓之前', '终局序曲',
 ];
 
+/* 第一关专属强化（只作用于 第一级·第 1 关；第 2 关起仍走原曲线，避免难度突增）
+ * 设计思路：开局前 3 秒放缓刷怪，给新手读招与站位的时间；随后提高出怪密度、
+ * 单只生存 / 伤害 / 移速，以及孢伞菇的射击频率与弹速，让「初入试炼」真正有压迫感。
+ * 已按初始猎手（生命 100 · 攻击 12 · 2.6 发/秒）校核：
+ *   - 翠影史莱姆：生命 22→24（2 发变 3 发），伤害 8→9.0，移速 33→35
+ *   - 针尾妖蜂：  生命 16→17.6（仍 2 发），伤害 7→7.8，移速 57→60
+ *   - 孢伞菇：    生命 30→33（仍 3 发），伤害 9→10.1，射击间隔 ×0.85、弹速 ×1.08
+ * 综合强度介于原第 2~3 关之间、接近原第 3 关，第一关依然不刷精英。
+ * 第一关全程星屑约 +25%、清关奖励 14→18，作为加难的回报。 */
+const STAGE1_TWEAK = {
+  duration: 16,            // 15 → 16 秒
+  hpMul: 1.10,             // 生存能力 +10%
+  dmgMul: 1.12,            // 伤害输出 +12%
+  speedMul: 1.06,          // 移动速度 +6%
+  shootCdMul: 0.85,        // 远程敌人射击间隔 -15%
+  bulletSpeedMul: 1.08,    // 敌方弹丸速度 +8%
+  spawnBase: 0.88,         // 出怪间隔 0.92 → 0.88 秒
+  cap: 30,                 // 同屏上限 26 → 30
+  batchExtra: 0.36,        // 一次刷 2 只的概率 0.32 → 0.36
+  batchThird: 0.05,        // 一次刷 3 只的概率 0 → 0.05
+  graceT: 3.0,             // 开局 3 秒缓冲期
+  graceSpawnMul: 1.4,      // 缓冲期内出怪间隔 ×1.4（约 1.23 秒，比原来还从容）
+  enemyWeights: [0.43, 0.33, 0.24], // 略微提高孢伞菇占比（0.48 / 0.28 / 0.24）
+  clearBonus: 18,          // 清关星屑 14 → 18
+};
+
 const RARITY = {
   common:    { name: '普通', color: '#b9c4d9', glow: 'rgba(185,196,217,.28)' },
   rare:      { name: '稀有', color: '#5cd6ff', glow: 'rgba(92,214,255,.32)' },
@@ -185,6 +211,21 @@ function getStageSpec(chapter, idx) {
   const bossKey = bio.boss;
   const mult = 1 + chapter * 0.35;
   const firstElite = Math.floor((STAGES_PER_CHAPTER - 2) / 2); // 20 关 → 第 10 关（idx 9）
+  // 第一级 · 第 1 关：专属强化配置（只影响这一关，第 2 关起回到原曲线）
+  if (chapter === 0 && idx === 0) {
+    const t = STAGE1_TWEAK;
+    return {
+      type: 'wave', label: WAVE_STAGE_LABELS[0], duration: t.duration,
+      eliteChance: 0,
+      spawnBase: t.spawnBase, cap: t.cap,
+      batchExtra: t.batchExtra, batchThird: t.batchThird,
+      hpMul: t.hpMul, dmgMul: t.dmgMul,
+      speedMul: t.speedMul, shootCdMul: t.shootCdMul, bulletSpeedMul: t.bulletSpeedMul,
+      graceT: t.graceT, graceSpawnMul: t.graceSpawnMul,
+      enemyWeights: t.enemyWeights,
+      clearBonus: t.clearBonus,
+    };
+  }
   if (idx === STAGES_PER_CHAPTER - 1) {
     // 第 20 关：完整首领，生命与伤害额外强化，作为 20 关长线的终点
     return {
